@@ -1,0 +1,10 @@
+.\objects\wireless.o: ..\app\wireless.c
+.\objects\wireless.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdio.h
+.\objects\wireless.o: ..\driver\esp32.h
+.\objects\wireless.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdbool.h
+.\objects\wireless.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
+.\objects\wireless.o: ..\app\app.h
+.\objects\wireless.o: ..\app\image\image.h
+.\objects\wireless.o: ..\driver\cpu_delay.h
+.\objects\wireless.o: ..\app\page\page.h
+.\objects\wireless.o: ..\driver\rtc.h

@@ -1,0 +1,10 @@
+.\objects\wifi.o: ..\app\wifi.c
+.\objects\wifi.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdio.h
+.\objects\wifi.o: ..\driver\esp32.h
+.\objects\wifi.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdbool.h
+.\objects\wifi.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
+.\objects\wifi.o: ..\app\app.h
+.\objects\wifi.o: ..\app\image\image.h
+.\objects\wifi.o: ..\driver\cpu_delay.h
+.\objects\wifi.o: ..\app\page\page.h
+.\objects\wifi.o: ..\driver\rtc.h

@@ -1,0 +1,3 @@
+--c99 --gnu -c --cpu Cortex-M4.fp.sp -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\firmware\cmsis\core -I ..\firmware\driver\inc -I ..\firmware\cmsis\device -I ..\driver -I ..\app
+-D__UVISION_VERSION="542" -DSTM32F407xx -DSTM32F40_41xxx -DUSE_STDPERIPH_DRIVER -DHSE_VALUE="8000000"
+-o .\objects\time.o --omf_browse .\objects\time.crf --depend .\objects\time.d "time.c"
