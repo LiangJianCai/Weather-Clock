@@ -2,7 +2,7 @@
 .\objects\stm32f4xx_pwr.o: ..\firmware\driver\inc\stm32f4xx_pwr.h
 .\objects\stm32f4xx_pwr.o: ..\firmware\cmsis\device\stm32f4xx.h
 .\objects\stm32f4xx_pwr.o: ..\firmware\cmsis\core\core_cm4.h
-.\objects\stm32f4xx_pwr.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
+.\objects\stm32f4xx_pwr.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
 .\objects\stm32f4xx_pwr.o: ..\firmware\cmsis\core\core_cmInstr.h
 .\objects\stm32f4xx_pwr.o: ..\firmware\cmsis\core\core_cmFunc.h
 .\objects\stm32f4xx_pwr.o: ..\firmware\cmsis\core\core_cmSimd.h

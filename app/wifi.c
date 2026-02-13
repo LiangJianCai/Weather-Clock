@@ -1,7 +1,9 @@
 #include "stdio.h"
 #include "esp32.h"
 #include "app.h"
-#include "cpu_delay.h"
+#include "wifi.h"
+#include "FreeRTOS.h"
+#include "task.h"
 #include "page.h"
 
 void WiFi_Init(void)
@@ -12,19 +14,22 @@ void WiFi_Init(void)
 			printf("[AT] Init Failed\r\n");
 			goto err;
 		}
+		printf("[AT] inited\r\n");
 		if(!Esp_Wifi_Init())
 		{
 			printf("[WIFI] Init Failed\r\n");
 			goto err;
 		}
+		printf("[WiFi] inited\r\n");
 		if(!Esp32_Sntp_Init())
 		{
 			printf("[SNTP] Init Failed\r\n");
 			goto err;
 		}
+		printf("[SNTP] inited\r\n");
 		return;
 err:
-		Error_Page_Display("hello");
+		Error_Page_Display("ESP32 ERR");
 		while(1)
 		{
 			;
@@ -37,7 +42,7 @@ void WiFi_Wait_Connect(void)
 		for(uint8_t i=0;i<100;i++)
 		{
 			esp_wifi_info_t wifi_info = {0};
-			CPU_Delay_MS(100);
+			vTaskDelay(pdMS_TO_TICKS(100));
 			if(Esp32_Get_Wifi_Info(&wifi_info) && wifi_info.connected)
 			{
 				printf("[WIFI] Connected\r\n");

@@ -68,16 +68,16 @@ void Timer_Init(void)
 	
 }
 
-void TIM6_DAC_IRQHandler(void)
-{
-	if(TIM_GetITStatus(TIM6,TIM_IT_Update)==SET)
-	{
-		static int count = 0;
-		if(++count>500)
-		{
-			GPIO_ToggleBits(GPIOB,GPIO_Pin_1);
-			count = 0;
-		}
-		TIM_ClearITPendingBit(TIM6,TIM_IT_Update);	
-	}
-}
+//void TIM6_DAC_IRQHandler(void)
+//{
+//	if(TIM_GetITStatus(TIM6,TIM_IT_Update)==SET)
+//	{
+//		static int count = 0;
+//		if(++count>500)
+//		{
+//			GPIO_ToggleBits(GPIOB,GPIO_Pin_1);
+//			count = 0;
+//		}
+//		TIM_ClearITPendingBit(TIM6,TIM_IT_Update);	
+//	}
+//}

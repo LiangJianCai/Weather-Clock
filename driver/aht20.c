@@ -1,9 +1,12 @@
 #include "i2c.h"
 #include "stm32f4xx.h"
 #include <stdbool.h>
-#include "cpu_delay.h"
+#include "FreeRTOS.h"
+#include "task.h"
 #include <string.h> 
 #include <stdio.h> 
+#include "time_delay.h"
+
 
 static bool AHT20_is_busy(void);	
 static bool AHT20_is_ready(void);
@@ -15,7 +18,7 @@ bool AHT20_Write(uint8_t data[],uint32_t length);
 		uint32_t timeout=TIMEOUT; \
 		while(!I2C_CheckEvent(I2C2,EVENT) && timeout>0)\
 		{\
-			CPU_Delay_MS(10);\
+			TIME_Delay_US(10);\
 			timeout-=10; \
 		}\
 		if(timeout<=0) return false;\
@@ -23,16 +26,16 @@ bool AHT20_Write(uint8_t data[],uint32_t length);
 
 bool AHT20_Init(void)
 {
-		CPU_Delay_MS(40);	
+		vTaskDelay(pdMS_TO_TICKS(40));	
 		if (AHT20_is_ready())
         return true;
 		if(!AHT20_Write((uint8_t[]){0xBE,0x08,0x00},3))
 		{
 			return false;
 		}
-		for(uint32_t t=0;t<100;t++)
+		for(uint32_t t=0;t<20;t++)
 		{
-			CPU_Delay_MS(1);
+			vTaskDelay(pdMS_TO_TICKS(5));
 			if(AHT20_is_ready())
 			{
 				return true;
@@ -82,7 +85,7 @@ static bool AHT20_Read_Status(uint8_t *status)
 	uint8_t cmd=0x71;
 	if(!AHT20_Write(&cmd,1))
 		return false;
-	CPU_Delay_US(10);
+	vTaskDelay(pdMS_TO_TICKS(1));
 	if(!AHT20_Read(status,1))
 		return false;
 	return true;
@@ -108,9 +111,9 @@ bool AHT20_Start_Measurement(void)
 }
 bool AHT20_Wait_Measurement(void)
 {
-	for(uint32_t t=0;t<200;t++)
+	for(uint32_t t=0;t<20;t++)
 	{
-		CPU_Delay_MS(1);
+		vTaskDelay(pdMS_TO_TICKS(10));
 		if(!AHT20_is_busy())
 		{
 			return true;

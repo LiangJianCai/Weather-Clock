@@ -4,7 +4,7 @@
 #include "i2c.h"
 #include "stm32f4xx.h"
 #include <stdbool.h>
-#include "cpu_delay.h"
+#include "time_delay.h"
 
 bool BL24C512_Page_Write(uint16_t address,uint8_t data[],uint32_t length);
 bool BL24C512_Page_Read(uint16_t address,uint8_t data[],uint32_t length);

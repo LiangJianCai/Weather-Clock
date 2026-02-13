@@ -1,0 +1,12 @@
+.\objects\list.o: ..\third_lib\freertos\list.c
+.\objects\list.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdlib.h
+.\objects\list.o: ..\third_lib\freertos\include\FreeRTOS.h
+.\objects\list.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stddef.h
+.\objects\list.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
+.\objects\list.o: ..\third_lib\freertos\portable\FreeRTOSConfig.h
+.\objects\list.o: ..\third_lib\freertos\include\projdefs.h
+.\objects\list.o: ..\third_lib\freertos\include\portable.h
+.\objects\list.o: ..\third_lib\freertos\include\deprecated_definitions.h
+.\objects\list.o: ..\third_lib\freertos\portable\portmacro.h
+.\objects\list.o: ..\third_lib\freertos\include\mpu_wrappers.h
+.\objects\list.o: ..\third_lib\freertos\include\list.h

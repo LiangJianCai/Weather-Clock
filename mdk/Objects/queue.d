@@ -1,0 +1,15 @@
+.\objects\queue.o: ..\third_lib\freertos\queue.c
+.\objects\queue.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdlib.h
+.\objects\queue.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\string.h
+.\objects\queue.o: ..\third_lib\freertos\include\FreeRTOS.h
+.\objects\queue.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stddef.h
+.\objects\queue.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
+.\objects\queue.o: ..\third_lib\freertos\portable\FreeRTOSConfig.h
+.\objects\queue.o: ..\third_lib\freertos\include\projdefs.h
+.\objects\queue.o: ..\third_lib\freertos\include\portable.h
+.\objects\queue.o: ..\third_lib\freertos\include\deprecated_definitions.h
+.\objects\queue.o: ..\third_lib\freertos\portable\portmacro.h
+.\objects\queue.o: ..\third_lib\freertos\include\mpu_wrappers.h
+.\objects\queue.o: ..\third_lib\freertos\include\task.h
+.\objects\queue.o: ..\third_lib\freertos\include\list.h
+.\objects\queue.o: ..\third_lib\freertos\include\queue.h

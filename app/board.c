@@ -5,10 +5,14 @@
 #include "stddef.h"
 #include "st7789.h"
 #include "terminal.h"
-#include "cpu_delay.h"
-#include "stdio.h"
+#include <stdio.h>
+#include "esp32.h"
 #include "aht20.h"
 #include "i2c.h"
+#include "rtc.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include "time_delay.h"
 
 //#LED1 PE9
 //#LED2 PB1
@@ -52,9 +56,13 @@ void Board_LowLevel_Init(void)
 	RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM6, ENABLE);
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_TIM1, ENABLE);
 	RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM3, ENABLE);
+	RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM6,ENABLE);
 	RCC_APB1PeriphClockCmd(RCC_APB1Periph_I2C1, ENABLE);
 	RCC_APB1PeriphClockCmd(RCC_APB1Periph_I2C2, ENABLE);
 	RCC_APB1PeriphClockCmd(RCC_APB1Periph_PWR, ENABLE);
+	RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_DMA1,ENABLE);
+	RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_DMA2,ENABLE);
+	
 	PWR_BackupAccessCmd(ENABLE);
 	RCC_LSEConfig(RCC_LSE_ON);
 	while(RCC_GetFlagStatus(RCC_FLAG_LSERDY) == RESET);
@@ -65,13 +73,14 @@ void Board_LowLevel_Init(void)
 
 void Board_Init(void)
 {
-	CPU_Tick_Init();
+	TIME_Delay_Init();
 	Terminal_Init();
+	printf("[SYS]:Build Time:%s,%s\n",__DATE__,__TIME__);
+	Rtc_Init();
 	st7789_init();
-	IIC_Init();
+	IIC_Init();	
 	AHT20_Init();
 	
-	printf("[SYS]:Build Time:%s,%s\n",__DATE__,__TIME__);
 }
 
 void EXTI0_IRQHandler(void)
@@ -100,4 +109,22 @@ void EXTI9_5_IRQHandler(void)
 		key3->func();
 	}
 	EXTI_ClearITPendingBit(EXTI_Line5);
+}
+
+void vAssertCalled(const char *file,int line)
+{
+	portDISABLE_INTERRUPTS();
+	printf("Assert Called:%s(%d)\n",file,line);
+}
+
+void vApplicationStackOverflowHook(TaskHandle_t xTask,char *pcTaskName)
+{
+	printf("Stack Overflowed:%s\n",pcTaskName);
+	configASSERT(0);
+}
+
+void vApplicationMallocFailedHook(void)
+{
+	printf("Malloc Failed\n");
+	configASSERT(0);
 }

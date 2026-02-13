@@ -25,8 +25,6 @@ typedef struct
 } esp_date_time_t;
 
 bool Esp32_Init(void);
-bool Esp32_Write_Command(const char *command,uint32_t timeout);
-const char *Esp32_Get_Response(void);
 bool Esp_Wifi_Init(void);
 bool Esp32_Connect_Wifi(const char *ssid, const char *pwd, const char *mac);
 bool Esp32_Get_Wifi_Info(esp_wifi_info_t *info);

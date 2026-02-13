@@ -1,7 +1,7 @@
 .\objects\system_stm32f4xx.o: ..\firmware\cmsis\device\system_stm32f4xx.c
 .\objects\system_stm32f4xx.o: ..\firmware\cmsis\device\stm32f4xx.h
 .\objects\system_stm32f4xx.o: ..\firmware\cmsis\core\core_cm4.h
-.\objects\system_stm32f4xx.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
+.\objects\system_stm32f4xx.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
 .\objects\system_stm32f4xx.o: ..\firmware\cmsis\core\core_cmInstr.h
 .\objects\system_stm32f4xx.o: ..\firmware\cmsis\core\core_cmFunc.h
 .\objects\system_stm32f4xx.o: ..\firmware\cmsis\core\core_cmSimd.h

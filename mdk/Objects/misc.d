@@ -2,7 +2,7 @@
 .\objects\misc.o: ..\firmware\driver\inc\misc.h
 .\objects\misc.o: ..\firmware\cmsis\device\stm32f4xx.h
 .\objects\misc.o: ..\firmware\cmsis\core\core_cm4.h
-.\objects\misc.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
+.\objects\misc.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
 .\objects\misc.o: ..\firmware\cmsis\core\core_cmInstr.h
 .\objects\misc.o: ..\firmware\cmsis\core\core_cmFunc.h
 .\objects\misc.o: ..\firmware\cmsis\core\core_cmSimd.h

@@ -1,11 +1,11 @@
 .\objects\main_page.o: ..\app\page\main_page.c
-.\objects\main_page.o: ..\driver\st7789.h
-.\objects\main_page.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdbool.h
-.\objects\main_page.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
+.\objects\main_page.o: ..\app\ui.h
+.\objects\main_page.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
 .\objects\main_page.o: ..\app\font\font.h
 .\objects\main_page.o: ..\app\image\image.h
 .\objects\main_page.o: ..\app\app.h
-.\objects\main_page.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\string.h
-.\objects\main_page.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdio.h
+.\objects\main_page.o: ..\app\wifi.h
+.\objects\main_page.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\string.h
+.\objects\main_page.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdio.h
 .\objects\main_page.o: ..\app\page\page.h
 .\objects\main_page.o: ..\driver\rtc.h

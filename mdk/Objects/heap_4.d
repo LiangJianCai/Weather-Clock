@@ -1,0 +1,13 @@
+.\objects\heap_4.o: ..\third_lib\freertos\portable\heap_4.c
+.\objects\heap_4.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdlib.h
+.\objects\heap_4.o: ..\third_lib\freertos\include\FreeRTOS.h
+.\objects\heap_4.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stddef.h
+.\objects\heap_4.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
+.\objects\heap_4.o: ..\third_lib\freertos\portable\FreeRTOSConfig.h
+.\objects\heap_4.o: ..\third_lib\freertos\include\projdefs.h
+.\objects\heap_4.o: ..\third_lib\freertos\include\portable.h
+.\objects\heap_4.o: ..\third_lib\freertos\include\deprecated_definitions.h
+.\objects\heap_4.o: ..\third_lib\freertos\portable\portmacro.h
+.\objects\heap_4.o: ..\third_lib\freertos\include\mpu_wrappers.h
+.\objects\heap_4.o: ..\third_lib\freertos\include\task.h
+.\objects\heap_4.o: ..\third_lib\freertos\include\list.h

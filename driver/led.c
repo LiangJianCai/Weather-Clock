@@ -2,7 +2,8 @@
 #include "board.h"
 #include <stdlib.h>
 #include "led_desc.h"
-#include "cpu_delay.h"
+#include "FreeRTOS.h"
+#include "task.h"
 
 GPIO_InitTypeDef  GPIO_InitStructure;
 
@@ -15,12 +16,12 @@ void LED_Init(led_desc_t led)
 	GPIO_StructInit(&GPIO_InitStructure);
 	
 	
-  GPIO_InitStructure.GPIO_Pin = led->GPIO_Pin;
-	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_OUT;
-  GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;
-  GPIO_InitStructure.GPIO_Speed = GPIO_High_Speed;
-  GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_NOPULL;
-  GPIO_Init(led->PORT, &GPIO_InitStructure);
+    GPIO_InitStructure.GPIO_Pin = led->GPIO_Pin;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_OUT;
+    GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;
+    GPIO_InitStructure.GPIO_Speed = GPIO_High_Speed;
+    GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_NOPULL;
+    GPIO_Init(led->PORT, &GPIO_InitStructure);
 
 }
 void LED_ALL_Init(void)
@@ -99,21 +100,21 @@ void SOS(led_desc_t led)
 			{
 				GPIO_WriteBit(led->PORT,led->GPIO_Pin,Bit_RESET);
 				//GPIO_ResetBits(led->PORT,led->GPIO_Pin);
-				CPU_Delay_MS(500);
+				vTaskDelay(pdMS_TO_TICKS(500));
 				GPIO_WriteBit(led->PORT,led->GPIO_Pin,Bit_SET);
 				//GPIO_SetBits(led->PORT,led->GPIO_Pin);
-				CPU_Delay_MS(500);
+				vTaskDelay(pdMS_TO_TICKS(500));
 			}
 			for(int i=0;i<3;i++)
 			{
 				GPIO_WriteBit(led->PORT,led->GPIO_Pin,Bit_RESET);
 				//GPIO_ResetBits(led->PORT,led->GPIO_Pin);
-				CPU_Delay_MS(200);
+				vTaskDelay(pdMS_TO_TICKS(200));
 				GPIO_WriteBit(led->PORT,led->GPIO_Pin,Bit_SET);
 				//GPIO_SetBits(led->PORT,led->GPIO_Pin);
-				CPU_Delay_MS(200);
+				vTaskDelay(pdMS_TO_TICKS(200));
 			}	
-			CPU_Delay_MS(2000);
+			vTaskDelay(pdMS_TO_TICKS(2000));
 }
 void LED_ALL_OFF(void)
 {

@@ -1,0 +1,14 @@
+.\objects\workqueue.o: ..\app\workqueue.c
+.\objects\workqueue.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
+.\objects\workqueue.o: ..\third_lib\freertos\include\FreeRTOS.h
+.\objects\workqueue.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stddef.h
+.\objects\workqueue.o: ..\third_lib\freertos\portable\FreeRTOSConfig.h
+.\objects\workqueue.o: ..\third_lib\freertos\include\projdefs.h
+.\objects\workqueue.o: ..\third_lib\freertos\include\portable.h
+.\objects\workqueue.o: ..\third_lib\freertos\include\deprecated_definitions.h
+.\objects\workqueue.o: ..\third_lib\freertos\portable\portmacro.h
+.\objects\workqueue.o: ..\third_lib\freertos\include\mpu_wrappers.h
+.\objects\workqueue.o: ..\third_lib\freertos\include\task.h
+.\objects\workqueue.o: ..\third_lib\freertos\include\list.h
+.\objects\workqueue.o: ..\third_lib\freertos\include\queue.h
+.\objects\workqueue.o: ..\app\workqueue.h

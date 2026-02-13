@@ -2,7 +2,9 @@
 #include <stdint.h>
 #include <stddef.h>
 #include "stm32f4xx.h"
-#include "cpu_delay.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include "semphr.h"
 #include "st7789.h"
 #include "font.h"
 #include <string.h> 
@@ -24,14 +26,19 @@
 #define BL_PORT     GPIOE
 #define BL_PIN      GPIO_Pin_5
 
-#define delay_us(x) cpu_delay(x)
-#define delay_ms(x) cpu_delay((x) * 1000)
+
+static SemaphoreHandle_t write_gram_semphore;
+
+// 1. 定义全局颜色变量（避免栈地址失效，天然对齐）
+uint16_t g_st7789_clear_color __attribute__((aligned(2))) = 0x0000;
 
 static void st7789_init_display(void);
 
-void st7789_init(void)
+
+
+static void st7789_io_init(void)
 {
-    GPIO_InitTypeDef GPIO_InitStruct;
+	GPIO_InitTypeDef GPIO_InitStruct;
     GPIO_StructInit(&GPIO_InitStruct);
     
     GPIO_ResetBits(BL_PORT, BL_PIN);
@@ -43,6 +50,10 @@ void st7789_init(void)
     GPIO_InitStruct.GPIO_Pin = GPIO_Pin_2 | GPIO_Pin_3 | GPIO_Pin_4 | GPIO_Pin_5;
     GPIO_Init(GPIOE, &GPIO_InitStruct);
     
+	GPIO_PinAFConfig(GPIOB, GPIO_PinSource13, GPIO_AF_SPI2);
+    GPIO_PinAFConfig(GPIOC, GPIO_PinSource2, GPIO_AF_SPI2);
+    GPIO_PinAFConfig(GPIOC, GPIO_PinSource3, GPIO_AF_SPI2);
+	
     GPIO_InitStruct.GPIO_Mode = GPIO_Mode_AF;
     GPIO_InitStruct.GPIO_OType = GPIO_OType_PP;
     GPIO_InitStruct.GPIO_Speed = GPIO_High_Speed;
@@ -51,10 +62,11 @@ void st7789_init(void)
     GPIO_Init(GPIOB, &GPIO_InitStruct);
     GPIO_InitStruct.GPIO_Pin = GPIO_Pin_2 | GPIO_Pin_3;
     GPIO_Init(GPIOC, &GPIO_InitStruct);
-    GPIO_PinAFConfig(GPIOB, GPIO_PinSource13, GPIO_AF_SPI2);
-    GPIO_PinAFConfig(GPIOC, GPIO_PinSource2, GPIO_AF_SPI2);
-    GPIO_PinAFConfig(GPIOC, GPIO_PinSource3, GPIO_AF_SPI2);
-    
+
+}
+
+static void st7789_spi_init(void)
+{    
     SPI_InitTypeDef SPI_InitStruct;
     SPI_StructInit(&SPI_InitStruct);
     SPI_InitStruct.SPI_Direction = SPI_Direction_2Lines_FullDuplex;
@@ -66,13 +78,74 @@ void st7789_init(void)
     SPI_InitStruct.SPI_BaudRatePrescaler = SPI_BaudRatePrescaler_4;
     SPI_InitStruct.SPI_FirstBit = SPI_FirstBit_MSB;
     SPI_Init(SPI2, &SPI_InitStruct);
+	SPI_DMACmd(SPI2, SPI_I2S_DMAReq_Tx, ENABLE);
     SPI_Cmd(SPI2, ENABLE);
-    
-    st7789_init_display();
 }
+
+static void st7789_dma_init(void)
+{
+//	DMA_InitTypeDef DMA_InitStructure;
+//	DMA_StructInit(&DMA_InitStructure);
+//	DMA_InitStructure.DMA_Channel = DMA_Channel_0;
+//	DMA_InitStructure.DMA_PeripheralBaseAddr = (uint32_t)&SPI2->DR;
+//	DMA_InitStructure.DMA_DIR = DMA_DIR_MemoryToPeripheral;
+//	DMA_InitStructure.DMA_PeripheralInc =DMA_PeripheralInc_Disable;
+//	DMA_InitStructure.DMA_PeripheralDataSize = DMA_PeripheralDataSize_HalfWord;
+//	DMA_InitStructure.DMA_MemoryDataSize = DMA_MemoryDataSize_HalfWord;
+//	DMA_InitStructure.DMA_Mode = DMA_Mode_Normal;
+//	DMA_InitStructure.DMA_Priority = DMA_Priority_High;
+//	DMA_InitStructure.DMA_FIFOMode = DMA_FIFOMode_Enable;
+//	DMA_InitStructure.DMA_FIFOThreshold = DMA_FIFOThreshold_Full;
+//	DMA_InitStructure.DMA_MemoryBurst = DMA_MemoryBurst_INC8;
+//	DMA_InitStructure.DMA_PeripheralBurst = DMA_PeripheralBurst_Single;
+//	DMA_Init(DMA1_Stream4,&DMA_InitStructure);
+//	DMA_Cmd(DMA1_Stream4, ENABLE);
+	DMA_InitTypeDef DMA_InitStruct;
+	DMA_StructInit(&DMA_InitStruct);
+	DMA_InitStruct.DMA_Channel = DMA_Channel_0;
+	DMA_InitStruct.DMA_PeripheralBaseAddr = (uint32_t)&SPI2->DR;
+
+	DMA_InitStruct.DMA_DIR = DMA_DIR_MemoryToPeripheral;
+
+	DMA_InitStruct.DMA_PeripheralInc = DMA_PeripheralInc_Disable;
+
+	DMA_InitStruct.DMA_PeripheralDataSize = DMA_PeripheralDataSize_HalfWord;
+	DMA_InitStruct.DMA_MemoryDataSize = DMA_MemoryDataSize_HalfWord;
+	DMA_InitStruct.DMA_Mode = DMA_Mode_Normal;
+	DMA_InitStruct.DMA_Priority = DMA_Priority_Medium;
+	DMA_InitStruct.DMA_FIFOMode = DMA_FIFOMode_Disable;
+	DMA_Init(DMA1_Stream4, &DMA_InitStruct);
+	DMA_Cmd(DMA1_Stream4, ENABLE);
+}
+
+static void st7789_int_init(void)
+{
+	NVIC_InitTypeDef NVIC_InitStructure;
+	NVIC_InitStructure.NVIC_IRQChannel = DMA1_Stream4_IRQn;
+	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 5;
+	NVIC_InitStructure.NVIC_IRQChannelSubPriority = 0;
+	NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
+	NVIC_Init(&NVIC_InitStructure);
+	NVIC_SetPriority(DMA1_Stream4_IRQn,5);
+}
+
+void st7789_init(void)
+{
+	write_gram_semphore = xSemaphoreCreateBinary();
+	configASSERT(write_gram_semphore);
+	
+	st7789_spi_init();
+	//st7789_dma_init();
+	st7789_int_init();
+	st7789_io_init();
+	
+	st7789_init_display();
+}
+
 
 static void st7789_write_register(uint8_t reg, uint8_t data[], uint16_t length)
 {
+	SPI_DataSizeConfig(SPI2, SPI_DataSize_8b);
     GPIO_ResetBits(CS_PORT, CS_PIN);
     
     GPIO_ResetBits(DC_PORT, DC_PIN);
@@ -91,12 +164,95 @@ static void st7789_write_register(uint8_t reg, uint8_t data[], uint16_t length)
     GPIO_SetBits(CS_PORT, CS_PIN);
 }
 
+
+
+//static void st7789_write_gram(uint8_t data[], uint32_t length, bool singlecolor)
+//{
+
+//    SPI_DataSizeConfig(SPI2, SPI_DataSize_16b);
+//    SPI_Cmd(SPI2, ENABLE);
+
+//	GPIO_ResetBits(CS_PORT, CS_PIN);
+//    GPIO_SetBits(DC_PORT, DC_PIN);
+//	
+//	length >>= 1;//等效于除2
+//	do
+//	{
+//		uint32_t chunk_size = length < 65535 ? length : 65535;
+//		//DMA_InitStructure.DMA_MemoryInc = singlecolor ? DMA_MemoryInc_Disable : DMA_MemoryInc_Enable;
+//		if(singlecolor) DMA1_Stream4->CR &= ~DMA_SxCR_MINC;
+//		else            DMA1_Stream4->CR |= DMA_SxCR_MINC;
+//		
+//		//DMA_InitStructure.DMA_Memory0BaseAddr = (uint32_t)data;
+//		DMA1_Stream4->M0AR = (uint32_t)data;
+
+//		//DMA_InitStructure.DMA_BufferSize =chunk_size;
+//		DMA1_Stream4->NDTR = chunk_size;
+//	
+//		while (DMA_GetFlagStatus(DMA1_Stream4,DMA_FLAG_TCIF4) == RESET);
+//		DMA_ClearFlag(DMA1_Stream4,DMA_FLAG_TCIF4);
+//		
+//		if(!singlecolor) data += chunk_size * 2;
+//		
+//		length -= chunk_size;
+
+//	}while(length > 0);
+//    	
+//    while (SPI_GetFlagStatus(SPI2, SPI_FLAG_BSY) != RESET);
+//    GPIO_SetBits(CS_PORT, CS_PIN);
+//}
+
+
+static void st7789_write_gram(uint8_t data[], uint32_t length, bool singlecolor)
+{
+    SPI_DataSizeConfig(SPI2, SPI_DataSize_16b);
+    
+    GPIO_ResetBits(CS_PORT, CS_PIN);
+    GPIO_SetBits(DC_PORT, DC_PIN);
+    
+    length >>= 1;
+    
+    do
+    {
+        uint32_t chunk_size = length < 65535 ? length : 65535;
+        DMA_InitTypeDef DMA_InitStruct;
+        DMA_StructInit(&DMA_InitStruct);
+        DMA_InitStruct.DMA_Channel = DMA_Channel_0;
+        DMA_InitStruct.DMA_PeripheralBaseAddr = (uint32_t)&SPI2->DR;
+        DMA_InitStruct.DMA_Memory0BaseAddr = (uint32_t)data;
+        DMA_InitStruct.DMA_DIR = DMA_DIR_MemoryToPeripheral;
+        DMA_InitStruct.DMA_BufferSize = chunk_size;
+        DMA_InitStruct.DMA_PeripheralInc = DMA_PeripheralInc_Disable;
+        DMA_InitStruct.DMA_MemoryInc = singlecolor ? DMA_MemoryInc_Disable : DMA_MemoryInc_Enable;
+        DMA_InitStruct.DMA_PeripheralDataSize = DMA_PeripheralDataSize_HalfWord;
+        DMA_InitStruct.DMA_MemoryDataSize = DMA_MemoryDataSize_HalfWord;
+        DMA_InitStruct.DMA_Mode = DMA_Mode_Normal;
+        DMA_InitStruct.DMA_Priority = DMA_Priority_Medium;
+        DMA_InitStruct.DMA_FIFOMode = DMA_FIFOMode_Disable;
+        DMA_Init(DMA1_Stream4, &DMA_InitStruct);
+		//DMA_ITConfig(DMA1_Stream4,DMA_IT_TC,ENABLE);
+        DMA_Cmd(DMA1_Stream4, ENABLE);
+		
+        //xSemaphoreTake(write_gram_semphore,portMAX_DELAY);
+		while (DMA_GetFlagStatus(DMA1_Stream4, DMA_FLAG_TCIF4) == RESET) {;};
+        DMA_ClearFlag(DMA1_Stream4, DMA_FLAG_TCIF4);
+		if(!singlecolor)
+			data += chunk_size * 2;
+        length -= chunk_size;
+    } while (length > 0);
+    
+    while (SPI_GetFlagStatus(SPI2, SPI_FLAG_BSY) != RESET);
+
+    GPIO_SetBits(CS_PORT, CS_PIN);
+}
+
+
 static void st7789_reset(void)
 {
     GPIO_ResetBits(RESET_PORT, RESET_PIN);
-    CPU_Delay_US(20);
+    vTaskDelay(pdMS_TO_TICKS(2));//20us at least
     GPIO_SetBits(RESET_PORT, RESET_PIN);
-    CPU_Delay_MS(120);
+    vTaskDelay(pdMS_TO_TICKS(120));
 }
 
 static void st7789_set_backlight(bool on)
@@ -109,7 +265,7 @@ static void st7789_init_display(void)
     st7789_reset();
     
     st7789_write_register(0x11, NULL, 0);
-    CPU_Delay_MS(5);
+    vTaskDelay(pdMS_TO_TICKS(5));
     
     st7789_write_register(0x36, (uint8_t[]){0x00}, 1);
     st7789_write_register(0x3A, (uint8_t[]){0x55}, 1);
@@ -151,61 +307,39 @@ static void st7789_set_range_and_prepare_gram(uint16_t x1, uint16_t y1, uint16_t
 
 void st7789_fill_color(uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2, uint16_t color)
 {
+	
     if (!in_screen_range(x1, y1, x2, y2))
         return;
     
     st7789_set_range_and_prepare_gram(x1, y1, x2, y2);
     
-    uint8_t color_data[2] = {(color >> 8) & 0xff, color & 0xff};
+
     uint32_t pixels = (x2 - x1 + 1) * (y2 - y1 + 1);
 
-    GPIO_ResetBits(CS_PORT, CS_PIN);
-    GPIO_SetBits(DC_PORT, DC_PIN);
-    for (uint32_t i = 0; i < pixels; i++)
-    {
-        SPI_SendData(SPI2, color_data[0]);
-        while (SPI_GetFlagStatus(SPI2, SPI_FLAG_TXE) == RESET);
-        SPI_SendData(SPI2, color_data[1]);
-        while (SPI_GetFlagStatus(SPI2, SPI_FLAG_TXE) == RESET);
-    }
-    while (SPI_GetFlagStatus(SPI2, SPI_FLAG_BSY) != RESET);
-    GPIO_SetBits(CS_PORT, CS_PIN);
+	st7789_write_gram((uint8_t *)&color, pixels * 2, true);
 }
 
 static void st7789_draw_font(uint16_t x, uint16_t y, uint16_t width, uint16_t height, const uint8_t *model, uint16_t color, uint16_t bg_color)
 {
     uint16_t bytes_per_row = (width + 7) / 8;
-    uint8_t color_data[2] = {(color >> 8) & 0xff, color & 0xff};
-    uint8_t bg_color_data[2] = {(bg_color >> 8) & 0xff, bg_color & 0xff};
     
-    st7789_set_range_and_prepare_gram(x, y, x + width - 1, y + height - 1);
-    
-    GPIO_ResetBits(CS_PORT, CS_PIN);
-    GPIO_SetBits(DC_PORT, DC_PIN);
+	static uint8_t buff[72 * 72 * 2] = {0};
+	uint8_t *pbuf = buff;
+	
 	for (uint16_t row = 0; row < height; row++)
 	{
 		const uint8_t *row_data = model + row * bytes_per_row;
 		for (uint16_t col = 0; col < width; col++)
 		{
 			uint8_t pixel = row_data[col / 8] & (1 << (7 - col % 8));
-			if (pixel)
-            {
-                SPI_SendData(SPI2, color_data[0]);
-                while (SPI_GetFlagStatus(SPI2, SPI_FLAG_TXE) == RESET);
-                SPI_SendData(SPI2, color_data[1]);
-                while (SPI_GetFlagStatus(SPI2, SPI_FLAG_TXE) == RESET);
-            }
-            else
-            {
-                SPI_SendData(SPI2, bg_color_data[0]);
-                while (SPI_GetFlagStatus(SPI2, SPI_FLAG_TXE) == RESET);
-                SPI_SendData(SPI2, bg_color_data[1]);
-                while (SPI_GetFlagStatus(SPI2, SPI_FLAG_TXE) == RESET);
-            }
+			uint16_t pixel_color = pixel ? color :bg_color;
+			*pbuf++ = pixel_color & 0xff;
+			*pbuf++ = (pixel_color >> 8) & 0xff;
+			
 		}
-	}
-    while (SPI_GetFlagStatus(SPI2, SPI_FLAG_BSY) != RESET);
-    GPIO_SetBits(CS_PORT, CS_PIN);
+	}	
+    st7789_set_range_and_prepare_gram(x, y, x + width - 1, y + height - 1);
+    st7789_write_gram(buff,pbuf - buff, false);
 }
 
 void st7789_write_ascii(uint16_t x, uint16_t y, char ch, uint16_t color, uint16_t bg_color, const font_t *font)
@@ -296,17 +430,19 @@ void st7789_draw_image(uint16_t x, uint16_t y, const image_t *image)
     
     st7789_set_range_and_prepare_gram(x, y, x + image->width - 1, y + image->height - 1);
     
-    GPIO_ResetBits(CS_PORT, CS_PIN);
-    GPIO_SetBits(DC_PORT, DC_PIN);
-    uint32_t size = image->width * image->height * 2;
-    const uint8_t *data = image->data;
-	for (uint32_t i = 0; i < size; i += 2)
-	{
-        SPI_SendData(SPI2, data[i + 1]);
-        while (SPI_GetFlagStatus(SPI2, SPI_FLAG_TXE) == RESET);
-        SPI_SendData(SPI2, data[i]);
-        while (SPI_GetFlagStatus(SPI2, SPI_FLAG_TXE) == RESET);
-	}
-    while (SPI_GetFlagStatus(SPI2, SPI_FLAG_BSY) != RESET);
-    GPIO_SetBits(CS_PORT, CS_PIN);
+    st7789_write_gram((uint8_t *)image->data, image->width * image->height * 2, false);
+	
 }
+
+void DMA1_Stream4_IRQnHandler(void)
+{
+	if(DMA_GetITStatus(DMA1_Stream4,DMA_IT_TCIF4) == SET)
+	{
+		BaseType_t pxHigherPriorityTaskWorken;
+		
+		xSemaphoreGiveFromISR(write_gram_semphore, &pxHigherPriorityTaskWorken);
+		
+		DMA_ClearITPendingBit(DMA1_Stream4,DMA_IT_TCIF4);
+	}
+}
+

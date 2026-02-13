@@ -1,7 +1,7 @@
 .\objects\timer.o: ..\driver\timer.c
 .\objects\timer.o: ..\firmware\cmsis\device\stm32f4xx.h
 .\objects\timer.o: ..\firmware\cmsis\core\core_cm4.h
-.\objects\timer.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
+.\objects\timer.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
 .\objects\timer.o: ..\firmware\cmsis\core\core_cmInstr.h
 .\objects\timer.o: ..\firmware\cmsis\core\core_cmFunc.h
 .\objects\timer.o: ..\firmware\cmsis\core\core_cmSimd.h

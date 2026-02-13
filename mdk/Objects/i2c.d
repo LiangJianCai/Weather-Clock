@@ -1,7 +1,7 @@
 .\objects\i2c.o: ..\driver\i2c.c
 .\objects\i2c.o: ..\firmware\cmsis\device\stm32f4xx.h
 .\objects\i2c.o: ..\firmware\cmsis\core\core_cm4.h
-.\objects\i2c.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
+.\objects\i2c.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
 .\objects\i2c.o: ..\firmware\cmsis\core\core_cmInstr.h
 .\objects\i2c.o: ..\firmware\cmsis\core\core_cmFunc.h
 .\objects\i2c.o: ..\firmware\cmsis\core\core_cmSimd.h
@@ -34,4 +34,3 @@
 .\objects\i2c.o: ..\firmware\driver\inc\stm32f4xx_dac.h
 .\objects\i2c.o: ..\firmware\driver\inc\stm32f4xx_dcmi.h
 .\objects\i2c.o: ..\firmware\driver\inc\stm32f4xx_fsmc.h
-.\objects\i2c.o: ..\driver\cpu_delay.h

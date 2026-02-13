@@ -1,7 +1,7 @@
 .\objects\rtc.o: ..\driver\rtc.c
 .\objects\rtc.o: ..\firmware\cmsis\device\stm32f4xx.h
 .\objects\rtc.o: ..\firmware\cmsis\core\core_cm4.h
-.\objects\rtc.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
+.\objects\rtc.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
 .\objects\rtc.o: ..\firmware\cmsis\core\core_cmInstr.h
 .\objects\rtc.o: ..\firmware\cmsis\core\core_cmFunc.h
 .\objects\rtc.o: ..\firmware\cmsis\core\core_cmSimd.h
@@ -35,5 +35,5 @@
 .\objects\rtc.o: ..\firmware\driver\inc\stm32f4xx_dcmi.h
 .\objects\rtc.o: ..\firmware\driver\inc\stm32f4xx_fsmc.h
 .\objects\rtc.o: ..\driver\rtc.h
-.\objects\rtc.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\string.h
-.\objects\rtc.o: ..\driver\cpu_delay.h
+.\objects\rtc.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\string.h
+.\objects\rtc.o: ..\driver\time_delay.h

@@ -1,7 +1,8 @@
 #include "i2c.h"
 #include "stm32f4xx.h"
 #include <stdbool.h>
-#include "cpu_delay.h"
+#include "FreeRTOS.h"
+#include "task.h"
 #include <string.h> 
 #include <stdio.h> 
 
@@ -15,8 +16,8 @@
 		uint32_t timeout=TIMEOUT; \
 		while(!I2C_CheckEvent(I2C1,EVENT) && timeout>0)\
 		{\
-			CPU_Delay_US(10);\
-			timeout-=10; \
+			vTaskDelay(pdMS_TO_TICKS(1));\
+			timeout-=1000; \
 		}\
 		if(timeout<=0) return false;\
 	}while(0)
@@ -43,14 +44,14 @@ bool BL24C512_Page_Write(uint16_t address,uint8_t data[],uint32_t length)
 bool BL24C512_Page_Read(uint16_t address,uint8_t data[],uint32_t length)
 {
 	I2C_AcknowledgeConfig(I2C1, ENABLE);
-  I2C_GenerateSTART(I2C1, ENABLE);
-  I2C_CHECK_EVENT(I2C_EVENT_MASTER_MODE_SELECT, 1000);
-  I2C_Send7bitAddress(I2C1, 0xA0, I2C_Direction_Transmitter);
-  I2C_CHECK_EVENT(I2C_EVENT_MASTER_TRANSMITTER_MODE_SELECTED, 1000);
-  I2C_SendData(I2C1, (address >> 8) & 0xff);
-  I2C_CHECK_EVENT(I2C_EVENT_MASTER_BYTE_TRANSMITTING, 1000);
-  I2C_SendData(I2C1, address & 0xff);
-  I2C_CHECK_EVENT(I2C_EVENT_MASTER_BYTE_TRANSMITTING, 1000);
+	  I2C_GenerateSTART(I2C1, ENABLE);
+	  I2C_CHECK_EVENT(I2C_EVENT_MASTER_MODE_SELECT, 1000);
+	  I2C_Send7bitAddress(I2C1, 0xA0, I2C_Direction_Transmitter);
+	  I2C_CHECK_EVENT(I2C_EVENT_MASTER_TRANSMITTER_MODE_SELECTED, 1000);
+	  I2C_SendData(I2C1, (address >> 8) & 0xff);
+	  I2C_CHECK_EVENT(I2C_EVENT_MASTER_BYTE_TRANSMITTING, 1000);
+	  I2C_SendData(I2C1, address & 0xff);
+	  I2C_CHECK_EVENT(I2C_EVENT_MASTER_BYTE_TRANSMITTING, 1000);
 	
 	I2C_AcknowledgeConfig(I2C1,ENABLE);
 	I2C_GenerateSTART(I2C1,ENABLE);
@@ -84,7 +85,7 @@ bool BL24C512_Random_Write(uint16_t address,uint8_t data[],uint32_t length)
 		data += write_size;
 		length -= write_size;
 		write_size =length < BL24C512_PAGE_SIZE ? length : BL24C512_PAGE_SIZE;
-		CPU_Delay_MS(5);
+		vTaskDelay(pdMS_TO_TICKS(5));
 	}
 	return true;
 }

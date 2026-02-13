@@ -1,7 +1,7 @@
 .\objects\key.o: ..\driver\key.c
 .\objects\key.o: ..\firmware\cmsis\device\stm32f4xx.h
 .\objects\key.o: ..\firmware\cmsis\core\core_cm4.h
-.\objects\key.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
+.\objects\key.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
 .\objects\key.o: ..\firmware\cmsis\core\core_cmInstr.h
 .\objects\key.o: ..\firmware\cmsis\core\core_cmFunc.h
 .\objects\key.o: ..\firmware\cmsis\core\core_cmSimd.h
@@ -34,7 +34,7 @@
 .\objects\key.o: ..\firmware\driver\inc\stm32f4xx_dac.h
 .\objects\key.o: ..\firmware\driver\inc\stm32f4xx_dcmi.h
 .\objects\key.o: ..\firmware\driver\inc\stm32f4xx_fsmc.h
-.\objects\key.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\string.h
-.\objects\key.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdbool.h
+.\objects\key.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\string.h
+.\objects\key.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdbool.h
 .\objects\key.o: ..\driver\key.h
 .\objects\key.o: ..\driver\key_desc.h

@@ -1,7 +1,7 @@
 .\objects\spi.o: ..\driver\spi.c
 .\objects\spi.o: ..\firmware\cmsis\device\stm32f4xx.h
 .\objects\spi.o: ..\firmware\cmsis\core\core_cm4.h
-.\objects\spi.o: D:\EmbededSoft\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
+.\objects\spi.o: D:\EmbeddingSoft\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
 .\objects\spi.o: ..\firmware\cmsis\core\core_cmInstr.h
 .\objects\spi.o: ..\firmware\cmsis\core\core_cmFunc.h
 .\objects\spi.o: ..\firmware\cmsis\core\core_cmSimd.h
